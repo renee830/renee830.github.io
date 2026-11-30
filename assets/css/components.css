@@ -277,6 +277,7 @@ html[data-theme="light"] .theme-toggle__moon { display: none; }
 }
 .case:hover { box-shadow: var(--shadow-card); }
 .case:active { border-color: var(--color-orange); }
+case-card.is-linked .case { cursor: pointer; }
 
 .case__media {
   flex: 0 0 calc(50% - var(--space-5) / 2);

@@ -217,6 +217,18 @@
       const body = this.querySelector(".case__body");
       if (title) body.appendChild(title);
       body.appendChild(text);
+
+      // Whole card opens the case study: `href`, or the card's own button link.
+      const href = this.getAttribute("href") || text.querySelector("a.btn[href]")?.getAttribute("href");
+      if (!href) return;
+      this.classList.add("is-linked");
+      this.addEventListener("click", (e) => {
+        if (this.inert || e.defaultPrevented) return;
+        if (e.target.closest("a, button")) return;          // real links/buttons handle themselves
+        if (String(window.getSelection())) return;          // let people select text
+        if (e.metaKey || e.ctrlKey) window.open(href, "_blank", "noopener");
+        else window.location.href = href;
+      });
     }
   }
 
@@ -283,7 +295,14 @@
       prev.addEventListener("click", () => go(index - 1));
       next.addEventListener("click", () => go(index + 1));
       dots.forEach((d, n) => d.addEventListener("click", () => go(n)));
-      slides.forEach((s, n) => s.addEventListener("click", () => n !== index && go(n)));
+      // Inactive slides are inert (they receive no clicks), so find the clicked slide by position.
+      viewport.addEventListener("click", (e) => {
+        const n = slides.findIndex((s) => {
+          const r = s.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        if (n !== -1 && n !== index) go(n);
+      });
       this.addEventListener("keydown", (e) => {
         if (e.key === "ArrowLeft") go(index - 1);
         if (e.key === "ArrowRight") go(index + 1);
@@ -313,14 +332,16 @@
         didDrag = false;
         dragStartX = e.clientX;
         dragStartScroll = viewport.scrollLeft;
-        viewport.setPointerCapture(e.pointerId);
       });
       viewport.addEventListener("pointermove", (e) => {
         if (!isDragging) return;
         const delta = e.clientX - dragStartX;
-        if (Math.abs(delta) > 4) {
+        if (!didDrag && Math.abs(delta) > 4) {
           didDrag = true;
           viewport.classList.add("is-dragging");
+          // Capture only once it's a real drag: capturing on pointerdown retargets
+          // the click to the viewport and breaks links inside the cards.
+          viewport.setPointerCapture(e.pointerId);
         }
         if (didDrag) viewport.scrollLeft = dragStartScroll - delta;
       });
