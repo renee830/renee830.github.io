@@ -18,7 +18,7 @@
 .logo-r:hover { background: var(--text-accent); }
 
 /* ---------- Button ----------
-   .btn + one of: .btn--dark | .btn--orange | .btn--outline
+   .btn + one of: .btn--dark | .btn--orange | .btn--outline | .btn--light
    Optional arrow: <img class="btn__icon" src="assets/icons/arrow-right.svg" alt=""> */
 
 .btn {
@@ -42,6 +42,8 @@
 .btn--orange { background: var(--action-primary); color: var(--color-pure-white); }
 .btn--orange:hover { background: var(--action-primary-hover); }
 .btn--outline { background: var(--surface-card); color: var(--text-on-light); border-color: var(--border-on-light); }
+.btn--light { background: var(--color-white); color: var(--color-black); }
+.btn--light:hover { background: #e8e8e8; }
 .btn--small { padding: 5px var(--space-4); font-size: var(--text-caption); }
 
 /* ---------- Round button (slider arrows) ---------- */
@@ -292,6 +294,7 @@ html[data-theme="light"] .theme-toggle__moon { display: none; }
 .case__title { font-family: var(--font-display); font-size: var(--text-h2); line-height: var(--leading-h2); margin-top: var(--space-5); }
 .case__text { font-size: var(--text-body); line-height: var(--leading-body); }
 .case__text strong { font-weight: var(--weight-bold); }
+.case__text > .btn { display: flex; width: fit-content; margin-top: var(--space-4); }
 
 case-card[layout="reverse"] .case { flex-direction: row-reverse; }
 
