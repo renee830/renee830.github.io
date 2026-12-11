@@ -789,4 +789,96 @@
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
+
+  /* ---------- Split-text line reveal: any element with class="split-reveal" ----------
+     Splits the text into its rendered lines, masks each one and slides it up once.
+     The original markup is restored afterwards so the text reflows normally on resize. */
+  const splitReveal = (el) => {
+    const original = el.innerHTML;
+    const words = [];
+    const wrapWords = (node) => {
+      [...node.childNodes].forEach((child) => {
+        if (child.nodeType === Node.ELEMENT_NODE) return wrapWords(child);
+        if (child.nodeType !== Node.TEXT_NODE) return;
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) return frag.append(" ");
+          const word = document.createElement("span");
+          word.textContent = part;
+          words.push(word);
+          frag.append(word);
+        });
+        child.replaceWith(frag);
+      });
+    };
+    wrapWords(el);
+    if (!words.length) return el.classList.add("is-split", "is-visible");
+
+    // Group words by their rendered line.
+    const lines = [];
+    let lastTop = -Infinity;
+    words.forEach((word) => {
+      const top = word.getBoundingClientRect().top;
+      if (top > lastTop + 2) { lines.push([]); lastTop = top; }
+      lines[lines.length - 1].push(word);
+    });
+
+    // Keep inline formatting (e.g. <strong>) by cloning each word's ancestors.
+    const withFormatting = (word) => {
+      let node = word;
+      for (let parent = word.parentElement; parent && parent !== el; parent = parent.parentElement) {
+        const clone = parent.cloneNode(false);
+        clone.append(node);
+        node = clone;
+      }
+      return node;
+    };
+    const lineEls = lines.map((lineWords, i) => {
+      const mask = document.createElement("span");
+      mask.className = "split-reveal__mask";
+      const line = document.createElement("span");
+      line.className = "split-reveal__line";
+      line.style.setProperty("--line-index", i);
+      lineWords.forEach((word, j) => {
+        if (j) line.append(" ");
+        line.append(withFormatting(word));
+      });
+      mask.append(line);
+      return mask;
+    });
+    el.replaceChildren(...lineEls);
+    el.classList.add("is-split");
+
+    const lastLine = lineEls[lineEls.length - 1].firstChild;
+    let restored = false;
+    const restore = () => {
+      if (restored) return;
+      restored = true;
+      el.innerHTML = original;
+    };
+    lastLine.addEventListener("transitionend", restore, { once: true });
+    setTimeout(restore, 1000 + lineEls.length * 110 + 500);
+    // Two frames so the start position paints before the transition begins.
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-visible")));
+  };
+  const splitTargets = document.querySelectorAll(".split-reveal");
+  // Wait for web fonts so line breaks are measured with the final font.
+  const fontsReady = document.fonts?.ready || Promise.resolve();
+  if (reduceMotion) {
+    splitTargets.forEach((el) => el.classList.add("is-split", "is-visible"));
+  } else if ("IntersectionObserver" in window) {
+    // Split at the moment the text scrolls into view, so lines match the current width.
+    const splitIo = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        splitIo.unobserve(en.target);
+        fontsReady.then(() => splitReveal(en.target));
+      }),
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+    splitTargets.forEach((el) => splitIo.observe(el));
+  } else {
+    fontsReady.then(() => splitTargets.forEach(splitReveal));
+  }
 })();
