@@ -91,6 +91,11 @@ pill-list, logo-marquee, life-stack, dot-shader { display: block; }
 /* Opacity only, no movement. Stagger with style="--reveal-delay: 0.3s". */
 .reveal--fade { transform: none; transition: opacity 1.2s ease; transition-delay: var(--reveal-delay, 0s); }
 
+/* ---------- Fade in on load (add class="fade-in"), ends at the element's own opacity ---------- */
+
+@keyframes fade-in { from { opacity: 0; } }
+.fade-in { animation: fade-in 1.2s ease both; animation-delay: var(--fade-delay, 0s); }
+
 /* ---------- Split-text line reveal (add class="split-reveal"), plays once ---------- */
 
 .split-reveal { visibility: hidden; }
@@ -101,7 +106,8 @@ pill-list, logo-marquee, life-stack, dot-shader { display: block; }
   display: block;
   transform: translateY(110%);
   transition: transform 1s var(--ease-out);
-  transition-delay: calc(var(--line-index, 0) * 110ms);
+  /* Optional start delay: style="--split-delay: 0.4s" on the element. */
+  transition-delay: calc(var(--split-delay, 0s) + var(--line-index, 0) * 110ms);
 }
 .split-reveal.is-visible .split-reveal__line { transform: none; }
 

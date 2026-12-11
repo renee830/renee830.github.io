@@ -858,7 +858,7 @@
       el.innerHTML = original;
     };
     lastLine.addEventListener("transitionend", restore, { once: true });
-    setTimeout(restore, 1000 + lineEls.length * 110 + 500);
+    setTimeout(restore, (parseFloat(getComputedStyle(el).getPropertyValue("--split-delay")) || 0) * 1000 + 1000 + lineEls.length * 110 + 500);
     // Two frames so the start position paints before the transition begins.
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-visible")));
   };
